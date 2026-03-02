@@ -1,7 +1,14 @@
 import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
-  /* config options here */
+  serverExternalPackages: [
+    "@prisma/client",
+    "@prisma/client-runtime-utils",
+    "@prisma/adapter-pg",
+    "@prisma/driver-adapter-utils",
+    "prisma",
+  ],
+  output: "standalone",
 };
 
 export default nextConfig;

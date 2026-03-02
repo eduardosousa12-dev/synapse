@@ -1,11 +1,12 @@
-// app/layout.tsx
 import "./globals.css";
-import Header from "./Header";
+import { GeistSans } from "geist/font/sans";
+import { GeistMono } from "geist/font/mono";
 import Providers from "./providers";
+import { Toaster } from "@/components/ui/sonner";
 
 export const metadata = {
-  title: "Superblog",
-  description: "A blog app using Next.js and Prisma",
+  title: "Synapse",
+  description: "Plataforma de agentes de IA com personalidades configuráveis",
 };
 
 export default function RootLayout({
@@ -14,14 +15,12 @@ export default function RootLayout({
   children: React.ReactNode;
 }) {
   return (
-    <html lang="en">
-      <body>
+    <html lang="pt-BR" className={`dark ${GeistSans.variable} ${GeistMono.variable}`}>
+      <body className={GeistSans.className}>
         <Providers>
-          <div className="min-h-screen flex flex-col">
-            <Header />
-            <main className="flex-1">{children}</main>
-          </div>
+          {children}
         </Providers>
+        <Toaster />
       </body>
     </html>
   );

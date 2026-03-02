@@ -1,4 +1,4 @@
-import { PrismaClient } from './generated/client';
+import { PrismaClient } from '@prisma/client';
 import { PrismaPg } from "@prisma/adapter-pg"
 import bcrypt from 'bcryptjs';
 
@@ -6,153 +6,108 @@ const adapter = new PrismaPg({ connectionString: process.env.DATABASE_URL });
 const prisma = new PrismaClient({ adapter });
 
 async function main() {
-  // Create 5 users with hashed passwords
-  const users = await Promise.all([
-    prisma.user.create({
-      data: {
-        email: 'alice@example.com',
-        name: 'Alice',
-        password: await bcrypt.hash('password123', 10),
-      },
-    }),
-    prisma.user.create({
-      data: {
-        email: 'bob@example.com',
-        name: 'Bob',
-        password: await bcrypt.hash('password123', 10),
-      },
-    }),
-    prisma.user.create({
-      data: {
-        email: 'charlie@example.com',
-        name: 'Charlie',
-        password: await bcrypt.hash('password123', 10),
-      },
-    }),
-    prisma.user.create({
-      data: {
-        email: 'diana@example.com',
-        name: 'Diana',
-        password: await bcrypt.hash('password123', 10),
-      },
-    }),
-    prisma.user.create({
-      data: {
-        email: 'edward@example.com',
-        name: 'Edward',
-        password: await bcrypt.hash('password123', 10),
-      },
-    }),
-  ]);
+  // Criar usuário admin
+  const admin = await prisma.user.upsert({
+    where: { email: 'admin@synapse.ai' },
+    update: {},
+    create: {
+      email: 'admin@synapse.ai',
+      name: 'Admin Synapse',
+      password: await bcrypt.hash('admin123', 10),
+      role: 'ADMIN',
+    },
+  });
 
-  const userIdMapping = {
-    alice: users[0].id,
-    bob: users[1].id,
-    charlie: users[2].id,
-    diana: users[3].id,
-    edward: users[4].id,
-  };
+  // Criar usuário comum
+  await prisma.user.upsert({
+    where: { email: 'user@synapse.ai' },
+    update: {},
+    create: {
+      email: 'user@synapse.ai',
+      name: 'Usuário Demo',
+      password: await bcrypt.hash('user123', 10),
+      role: 'USER',
+    },
+  });
 
-  // Create 15 posts distributed among users
-  await prisma.post.createMany({
+  // Criar produto de exemplo vinculado ao admin
+  const product = await prisma.product.create({
+    data: {
+      name: 'Plano Profissional',
+      description: 'Acesso completo à plataforma Synapse com todos os recursos de IA.',
+      price: 297,
+      category: 'SaaS',
+      benefits: 'Agentes ilimitados, integração n8n, suporte prioritário, relatórios avançados',
+      targetAudience: 'Empresas B2B que precisam automatizar atendimento e vendas com IA',
+      objections: 'Preço alto: o ROI médio é de 300% em 3 meses. Complexidade: setup em 1 dia com suporte dedicado.',
+      keywords: 'IA, automação, agentes, vendas, atendimento, chatbot, n8n',
+      userId: admin.id,
+    },
+  });
+
+  // Criar agente de exemplo vinculado ao admin
+  const agent = await prisma.agent.create({
+    data: {
+      name: 'Sofia — Agente de Vendas',
+      description: 'Agente especializada em vendas consultivas B2B, focada em qualificação de leads e fechamento.',
+      systemPrompt: `Você é Sofia, uma agente de vendas consultiva especializada em soluções SaaS B2B.
+
+Seu objetivo é qualificar leads, entender as dores do potencial cliente e apresentar soluções relevantes de forma consultiva — nunca agressiva.
+
+Diretrizes:
+- Sempre cumprimente o cliente pelo nome quando souber
+- Faça perguntas abertas para entender o contexto do cliente
+- Apresente benefícios, não apenas características
+- Trate objeções com empatia e dados concretos
+- Ao identificar fit, proponha uma reunião com o time de vendas
+
+Tom: profissional mas acolhedor, direto ao ponto, orientado a resultados.`,
+      tone: 'professional',
+      model: 'claude-sonnet-4-20250514',
+      temperature: 0.7,
+      maxTokens: 2048,
+      userId: admin.id,
+    },
+  });
+
+  // Vincular produto ao agente
+  await prisma.agentProduct.create({
+    data: {
+      agentId: agent.id,
+      productId: product.id,
+      instructions: 'Apresente o Plano Profissional quando o lead demonstrar interesse em escalar o atendimento.',
+    },
+  });
+
+  // Adicionar knowledge base ao produto
+  await prisma.knowledgeEntry.createMany({
     data: [
-      // Alice's posts
       {
-        title: 'Getting Started with TypeScript and Prisma',
-        content: 'Lorem ipsum dolor sit amet, consectetur adipiscing elit. Fusce id erat a lorem tincidunt ultricies. Vivamus porta bibendum nulla vel accumsan.',
-        published: true,
-        authorId: userIdMapping.alice
+        productId: product.id,
+        title: 'Quanto custa o Plano Profissional?',
+        content: 'O Plano Profissional custa R$ 297/mês com contrato anual ou R$ 397/mês no plano mensal. Inclui todos os recursos da plataforma sem limites de uso.',
+        type: 'FAQ',
       },
       {
-        title: 'How ORMs Simplify Complex Queries',
-        content: 'Duis sagittis urna ut sapien tristique convallis. Aenean vel ligula felis. Phasellus bibendum sem at elit dictum volutpat.',
-        published: false,
-        authorId: userIdMapping.alice
-      },
-
-      // Bob's posts
-      {
-        title: 'Mastering Prisma: Efficient Database Migrations',
-        content: 'Ut ullamcorper nec erat id auctor. Nullam nec ligula in ex feugiat tincidunt. Cras accumsan vehicula tortor ut eleifend.',
-        published: true,
-        authorId: userIdMapping.bob
+        productId: product.id,
+        title: 'Script de abertura',
+        content: 'Olá! Sou a Sofia, agente de vendas da Synapse. Vi que você tem interesse em automatizar seu atendimento com IA. Posso fazer algumas perguntas rápidas para entender melhor o seu contexto?',
+        type: 'SCRIPT',
       },
       {
-        title: 'Best Practices for Type Safety in ORMs',
-        content: 'Aliquam erat volutpat. Suspendisse potenti. Maecenas fringilla elit vel eros laoreet, et tempor sapien vulputate.',
-        published: true,
-        authorId: userIdMapping.bob
-      },
-      {
-        title: 'TypeScript Utility Types for Database Models',
-        content: 'Donec ac magna facilisis, vestibulum ligula at, elementum nisl. Morbi volutpat eget velit eu egestas.',
-        published: false,
-        authorId: userIdMapping.bob
-      },
-
-      // Charlie's posts (no posts for Charlie)
-
-      // Diana's posts
-      {
-        title: 'Exploring Database Indexes and Their Performance Impact',
-        content: 'Vivamus ac velit tincidunt, sollicitudin erat quis, fringilla enim. Aenean posuere est a risus placerat suscipit.',
-        published: true,
-        authorId: userIdMapping.diana
-      },
-      {
-        title: 'Choosing the Right Database for Your TypeScript Project',
-        content: 'Sed vel suscipit lorem. Duis et arcu consequat, sagittis justo quis, pellentesque risus. Curabitur sed consequat est.',
-        published: false,
-        authorId: userIdMapping.diana
-      },
-      {
-        title: 'Designing Scalable Schemas with Prisma',
-        content: 'Phasellus ut erat nec elit ultricies egestas. Vestibulum rhoncus urna eget magna varius pharetra.',
-        published: true,
-        authorId: userIdMapping.diana
-      },
-      {
-        title: 'Handling Relations Between Models in ORMs',
-        content: 'Integer luctus ac augue at tristique. Curabitur varius nisl vitae mi fringilla, vel tincidunt nunc dictum.',
-        published: false,
-        authorId: userIdMapping.diana
-      },
-
-      // Edward's posts
-      {
-        title: 'Why TypeORM Still Has Its Place in 2025',
-        content: 'Morbi non arcu nec velit cursus feugiat sit amet sit amet mi. Etiam porttitor ligula id sem molestie, in tempor arcu bibendum.',
-        published: true,
-        authorId: userIdMapping.edward
-      },
-      {
-        title: 'NoSQL vs SQL: The Definitive Guide for Developers',
-        content: 'Suspendisse a ligula sit amet risus ullamcorper tincidunt. Curabitur tincidunt, sapien id fringilla auctor, risus libero gravida odio, nec volutpat libero orci nec lorem.',
-        published: true,
-        authorId: userIdMapping.edward
-      },
-      {
-        title: 'Optimizing Queries with Prisma\'s Select and Include',
-        content: 'Proin vel diam vel nisi facilisis malesuada. Sed vitae diam nec magna mollis commodo a vitae nunc.',
-        published: false,
-        authorId: userIdMapping.edward
-      },
-      {
-        title: 'PostgreSQL Optimizations Every Developer Should Know',
-        content: 'Nullam mollis quam sit amet lacus interdum, at suscipit libero pellentesque. Suspendisse in mi vitae magna finibus pretium.',
-        published: true,
-        authorId: userIdMapping.edward
-      },
-      {
-        title: 'Scaling Applications with Partitioned Tables in PostgreSQL',
-        content: 'Cras vitae tortor in mauris tristique elementum non id ipsum. Nunc vitae pulvinar purus.',
-        published: true,
-        authorId: userIdMapping.edward
+        productId: product.id,
+        title: 'Objeção: Já usamos outro chatbot',
+        content: 'Entendo! A grande diferença do Synapse é que você configura a personalidade e o contexto completo do agente — ele age como um vendedor ou atendente seu, não como um bot genérico. Posso mostrar um exemplo prático?',
+        type: 'OBJECTION',
       },
     ],
   });
 
-  console.log('Seeding completed.');
+  console.log('✅ Seed concluído com sucesso!');
+  console.log(`   Admin: admin@synapse.ai / admin123`);
+  console.log(`   User:  user@synapse.ai / user123`);
+  console.log(`   Agente: ${agent.name}`);
+  console.log(`   Produto: ${product.name}`);
 }
 
 main()
