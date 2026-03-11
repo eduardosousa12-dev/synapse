@@ -5,7 +5,7 @@ import Link from "next/link"
 import { Button } from "@/components/ui/button"
 import { Badge } from "@/components/ui/badge"
 import { Card, CardContent } from "@/components/ui/card"
-import { Bot, Plus, MessageSquare } from "lucide-react"
+import { Bot, Plus, Settings, Sparkles } from "lucide-react"
 import { AgentCardMenu } from "@/components/agents/agent-card-menu"
 
 export default async function AgentsPage() {
@@ -124,23 +124,23 @@ export default async function AgentsPage() {
                                 <div className="flex items-center gap-2 pt-2 border-t border-border">
                                     <Button
                                         asChild
-                                        variant="outline"
+                                        variant="default"
                                         size="sm"
                                         className="flex-1 relative z-20 text-xs"
                                     >
                                         <Link href={`/dashboard/agents/${agent.id}`}>
-                                            Editar
+                                            <Sparkles className="h-3.5 w-3.5 mr-1" />
+                                            Usar Agente
                                         </Link>
                                     </Button>
                                     <Button
                                         asChild
                                         variant="outline"
                                         size="sm"
-                                        className="flex-1 relative z-20 text-xs"
+                                        className="relative z-20 text-xs px-3"
                                     >
-                                        <Link href={`/dashboard/chat?agentId=${agent.id}`}>
-                                            <MessageSquare className="h-3.5 w-3.5 mr-1" />
-                                            Chat
+                                        <Link href={`/dashboard/agents/${agent.id}/edit`}>
+                                            <Settings className="h-3.5 w-3.5" />
                                         </Link>
                                     </Button>
                                 </div>

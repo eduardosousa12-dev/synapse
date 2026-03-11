@@ -25,6 +25,9 @@ const routeLabels: Record<string, string> = {
     dna: "DNAs",
     personalidade: "Personalidade",
     publico: "Público",
+    edit: "Editar",
+    workflows: "Fluxos",
+    run: "Executar",
 }
 
 function useBreadcrumbs() {

@@ -12,6 +12,7 @@ import {
     LogOut,
     ChevronUp,
     Dna,
+    Workflow,
 } from "lucide-react"
 import { SidebarItem } from "./sidebar-item"
 import { Separator } from "@/components/ui/separator"
@@ -28,6 +29,7 @@ const navItems = [
     { icon: Bot, label: "Agentes", href: "/dashboard/agents" },
     { icon: Package, label: "Produtos", href: "/dashboard/products" },
     { icon: Dna, label: "DNAs", href: "/dashboard/dna" },
+    { icon: Workflow, label: "Fluxos", href: "/dashboard/workflows" },
     { icon: MessageSquare, label: "Chat", href: "/dashboard/chat" },
 ]
 

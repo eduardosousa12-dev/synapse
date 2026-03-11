@@ -103,7 +103,7 @@ export async function updateAgent(id: string, formData: FormData) {
 
     revalidatePath("/dashboard/agents")
     revalidatePath(`/dashboard/agents/${id}`)
-    redirect(`/dashboard/agents/${id}`)
+    redirect(`/dashboard/agents/${id}/edit`)
 }
 
 export async function deleteAgent(id: string) {

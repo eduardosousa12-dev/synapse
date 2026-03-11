@@ -9,7 +9,7 @@ export async function POST(req: NextRequest) {
         return NextResponse.json({ error: "Não autorizado" }, { status: 401 })
     }
 
-    const { conversationId, message } = await req.json()
+    const { conversationId, message, model: modelOverride } = await req.json()
     if (!conversationId || !message?.trim()) {
         return NextResponse.json({ error: "Dados inválidos" }, { status: 400 })
     }
@@ -60,7 +60,7 @@ export async function POST(req: NextRequest) {
             name: conversation.agent.name,
             systemPrompt: conversation.agent.systemPrompt,
             tone: conversation.agent.tone,
-            model: conversation.agent.model,
+            model: modelOverride || conversation.agent.model,
             temperature: conversation.agent.temperature,
             maxTokens: conversation.agent.maxTokens,
         },
@@ -142,7 +142,7 @@ export async function POST(req: NextRequest) {
             conversationId,
             role: "ASSISTANT",
             content: responseText,
-            model: conversation.agent.model,
+            model: modelOverride || conversation.agent.model,
         },
     })
 

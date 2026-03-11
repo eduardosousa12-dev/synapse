@@ -26,6 +26,7 @@ model User {
   conversations      Conversation[]
   personalidadeDnas  PersonalidadeDna[]
   publicoDnas        PublicoDna[]
+  workflows          Workflow[]
 }
 
 model Account {
@@ -124,7 +125,7 @@ model Agent {
   personality   Json?
 
   // Config de IA — enviado ao n8n para configurar a chamada
-  model         String   @default("claude-sonnet-4-20250514")
+  model         String   @default("anthropic/claude-sonnet-4")
   temperature   Float    @default(0.7)
   maxTokens     Int      @default(2048)
   isActive      Boolean  @default(true)
@@ -142,6 +143,7 @@ model Agent {
 
   products      AgentProduct[]
   conversations Conversation[]
+  workflows     Workflow[]
 
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
@@ -265,4 +267,27 @@ enum MessageRole {
   USER
   ASSISTANT
   SYSTEM
+}
+
+// ==================== FLUXOS (WORKFLOWS) ====================
+
+model Workflow {
+  id          String  @id @default(cuid())
+  name        String
+  description String? @db.Text
+
+  // JSON array: [{ order: 1, title: "...", prompt: "..." }, ...]
+  steps Json
+
+  // Agent padrão para executar o fluxo
+  agentId String?
+  agent   Agent? @relation(fields: [agentId], references: [id], onDelete: SetNull)
+
+  userId String
+  user   User   @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([userId])
 }

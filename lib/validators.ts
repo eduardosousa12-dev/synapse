@@ -6,7 +6,7 @@ export const agentSchema = z.object({
     avatar: z.string().url({ message: "Insira uma URL válida para o avatar." }).optional().or(z.literal("")),
     systemPrompt: z.string().min(10, { message: "System prompt obrigatório e deve ser mais detalhado." }),
     tone: z.string().default("professional"),
-    model: z.string().default("claude-sonnet-4-20250514"),
+    model: z.string().default("anthropic/claude-sonnet-4"),
     temperature: z.number().min(0).max(1).default(0.7),
     maxTokens: z.number().min(100).max(8192).default(2048),
     productIds: z.array(z.string()).optional(),
@@ -44,7 +44,22 @@ export const publicoSchema = z.object({
     keywords: z.string().optional(),
 })
 
+export const workflowStepSchema = z.object({
+    order: z.number().min(1),
+    title: z.string().min(1, { message: "Título do passo obrigatório." }),
+    prompt: z.string().min(1, { message: "Prompt do passo obrigatório." }),
+})
+
+export const workflowSchema = z.object({
+    name: z.string().min(2, { message: "Nome deve ter pelo menos 2 caracteres." }),
+    description: z.string().optional(),
+    agentId: z.string().optional(),
+    steps: z.array(workflowStepSchema).min(1, { message: "Adicione pelo menos 1 passo." }),
+})
+
 export type AgentFormValues = z.infer<typeof agentSchema>
 export type ProductFormValues = z.infer<typeof productSchema>
 export type PersonalidadeFormValues = z.infer<typeof personalidadeSchema>
 export type PublicoFormValues = z.infer<typeof publicoSchema>
+export type WorkflowFormValues = z.infer<typeof workflowSchema>
+export type WorkflowStep = z.infer<typeof workflowStepSchema>

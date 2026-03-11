@@ -2,6 +2,8 @@
 
 import { useEffect, useRef, useState } from "react"
 import { Send, Loader2, Bot, Trash2 } from "lucide-react"
+import { ModelSelector } from "@/components/chat/model-selector"
+import { DEFAULT_MODEL } from "@/lib/models"
 import { Button } from "@/components/ui/button"
 import { Textarea } from "@/components/ui/textarea"
 import { cn } from "@/lib/utils"
@@ -93,6 +95,7 @@ export function ChatInterface({ conversationId, agent, initialMessages }: ChatIn
     const [input, setInput] = useState("")
     const [loading, setLoading] = useState(false)
     const [error, setError] = useState<string | null>(null)
+    const [selectedModel, setSelectedModel] = useState(DEFAULT_MODEL)
     const bottomRef = useRef<HTMLDivElement>(null)
     const textareaRef = useRef<HTMLTextAreaElement>(null)
 
@@ -120,7 +123,7 @@ export function ChatInterface({ conversationId, agent, initialMessages }: ChatIn
             const res = await fetch("/api/chat", {
                 method: "POST",
                 headers: { "Content-Type": "application/json" },
-                body: JSON.stringify({ conversationId, message: text }),
+                body: JSON.stringify({ conversationId, message: text, model: selectedModel }),
             })
 
             const data = await res.json()
@@ -245,9 +248,12 @@ export function ChatInterface({ conversationId, agent, initialMessages }: ChatIn
                         }
                     </Button>
                 </div>
-                <p className="text-xs text-muted-foreground mt-1.5">
-                    Enter para enviar · Shift+Enter para nova linha
-                </p>
+                <div className="flex items-center justify-between mt-1.5">
+                    <ModelSelector value={selectedModel} onChange={setSelectedModel} />
+                    <p className="text-xs text-muted-foreground">
+                        Enter para enviar · Shift+Enter para nova linha
+                    </p>
+                </div>
             </div>
         </div>
     )

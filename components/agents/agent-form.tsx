@@ -10,7 +10,9 @@ import { Textarea } from "@/components/ui/textarea"
 import {
     Select,
     SelectContent,
+    SelectGroup,
     SelectItem,
+    SelectLabel,
     SelectTrigger,
     SelectValue,
 } from "@/components/ui/select"
@@ -58,11 +60,7 @@ const TONES = [
     { value: "energetic", label: "Energético" },
 ]
 
-const MODELS = [
-    { value: "claude-sonnet-4-20250514", label: "Claude Sonnet 4 (Recomendado)" },
-    { value: "claude-opus-4-5", label: "Claude Opus 4.5 (Mais capaz)" },
-    { value: "claude-haiku-4-5-20251001", label: "Claude Haiku 4.5 (Mais rápido)" },
-]
+import { MODEL_PROVIDERS, DEFAULT_MODEL } from "@/lib/models"
 
 export function AgentForm({ agent, products, personalidades, publicos }: AgentFormProps) {
     const router = useRouter()
@@ -75,8 +73,8 @@ export function AgentForm({ agent, products, personalidades, publicos }: AgentFo
     const selectedProductIds = agent?.products.map((p) => p.productId) ?? []
     const [checkedProducts, setCheckedProducts] = useState<string[]>(selectedProductIds)
 
-    const [personalidadeId, setPersonalidadeId] = useState(agent?.personalidadeId ?? "")
-    const [publicoId, setPublicoId] = useState(agent?.publicoId ?? "")
+    const [personalidadeId, setPersonalidadeId] = useState(agent?.personalidadeId ?? "none")
+    const [publicoId, setPublicoId] = useState(agent?.publicoId ?? "none")
 
     function toggleProduct(id: string) {
         setCheckedProducts((prev) =>
@@ -98,9 +96,9 @@ export function AgentForm({ agent, products, personalidades, publicos }: AgentFo
         // Temperature is controlled separately
         formData.set("temperature", String(temperature))
 
-        // DNA selects (controlled)
-        formData.set("personalidadeId", personalidadeId)
-        formData.set("publicoId", publicoId)
+        // DNA selects (controlled) — "none" means no selection
+        formData.set("personalidadeId", personalidadeId === "none" ? "" : personalidadeId)
+        formData.set("publicoId", publicoId === "none" ? "" : publicoId)
 
         startTransition(async () => {
             const result = agent
@@ -211,7 +209,7 @@ export function AgentForm({ agent, products, personalidades, publicos }: AgentFo
                                         <SelectValue placeholder="Nenhuma personalidade" />
                                     </SelectTrigger>
                                     <SelectContent>
-                                        <SelectItem value="">Nenhuma</SelectItem>
+                                        <SelectItem value="none">Nenhuma</SelectItem>
                                         {personalidades.map((p) => (
                                             <SelectItem key={p.id} value={p.id}>
                                                 {p.name}
@@ -233,7 +231,7 @@ export function AgentForm({ agent, products, personalidades, publicos }: AgentFo
                                         <SelectValue placeholder="Nenhum público" />
                                     </SelectTrigger>
                                     <SelectContent>
-                                        <SelectItem value="">Nenhum</SelectItem>
+                                        <SelectItem value="none">Nenhum</SelectItem>
                                         {publicos.map((p) => (
                                             <SelectItem key={p.id} value={p.id}>
                                                 {p.name}
@@ -300,16 +298,21 @@ export function AgentForm({ agent, products, personalidades, publicos }: AgentFo
                 {showAdvanced && (
                     <CardContent className="space-y-4 pt-0">
                         <div className="space-y-2">
-                            <Label htmlFor="model">Modelo de IA</Label>
-                            <Select name="model" defaultValue={agent?.model ?? "claude-sonnet-4-20250514"}>
+                            <Label htmlFor="model">Modelo de IA (OpenRouter)</Label>
+                            <Select name="model" defaultValue={agent?.model ?? DEFAULT_MODEL}>
                                 <SelectTrigger className="bg-muted border-border">
                                     <SelectValue />
                                 </SelectTrigger>
                                 <SelectContent>
-                                    {MODELS.map((m) => (
-                                        <SelectItem key={m.value} value={m.value}>
-                                            {m.label}
-                                        </SelectItem>
+                                    {MODEL_PROVIDERS.map((provider) => (
+                                        <SelectGroup key={provider.key}>
+                                            <SelectLabel>{provider.icon} {provider.label}</SelectLabel>
+                                            {provider.models.map((m) => (
+                                                <SelectItem key={m.id} value={m.id}>
+                                                    {m.name}{m.tag ? ` — ${m.tag}` : ""}
+                                                </SelectItem>
+                                            ))}
+                                        </SelectGroup>
                                     ))}
                                 </SelectContent>
                             </Select>
